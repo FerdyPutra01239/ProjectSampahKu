@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SampahKu — Smart Community System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --hijau: #1a7a4a;
+    --hijau-muda: #22a35e;
+    --hijau-pale: #e8f7ef;
+    --hijau-border: #b6dfc8;
+    --kuning: #f5a623;
+    --merah: #e53e3e;
+    --biru: #3182ce;
+    --abu: #f7f8fa;
+    --teks: #1a202c;
+    --teks2: #4a5568;
+    --teks3: #718096;
+    --putih: #ffffff;
+    --border: #e2e8f0;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--abu);
+    color: var(--teks);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--hijau);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .sidebar-logo h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  .sidebar-logo span {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    display: block;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 12px 12px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    color: rgba(255,255,255,0.75);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.18); color: #fff; font-weight: 600; }
+
+  .nav-icon { font-size: 17px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: var(--putih);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--teks);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .api-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--teks3);
+    background: var(--abu);
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #ccc;
+  }
+  .dot.online { background: #22c55e; }
+  .dot.offline { background: var(--merah); }
+
+  .content {
+    padding: 32px;
+    flex: 1;
+  }
+
+  /* PAGE */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--putih);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--teks3);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--teks);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-sub {
+    font-size: 12px;
+    color: var(--teks3);
+  }
+
+  .stat-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--putih);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--teks);
+  }
+
+  .card-body { padding: 24px; }
+
+  /* BUTTON */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  .btn-primary { background: var(--hijau); color: #fff; }
+  .btn-primary:hover { background: var(--hijau-muda); }
+  .btn-secondary { background: var(--abu); color: var(--teks2); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-danger { background: #fff0f0; color: var(--merah); border: 1px solid #fecaca; }
+  .btn-danger:hover { background: #fecaca; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+  .btn-warning:hover { background: #fde68a; }
+  .btn-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--teks3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 10px 16px;
+    background: var(--abu);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 13px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--teks);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f9fafb; }
+
+  /* BADGE */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .badge-green { background: var(--hijau-pale); color: var(--hijau); }
+  .badge-yellow { background: #fffbeb; color: #92400e; }
+  .badge-red { background: #fff0f0; color: var(--merah); }
+  .badge-blue { background: #eff6ff; color: #1e40af; }
+  .badge-gray { background: #f1f5f9; color: #64748b; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 700; color: var(--teks2); }
+  input, select, textarea {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--teks);
+    background: var(--putih);
+    transition: border 0.15s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--hijau); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--putih);
+    border-radius: 16px;
+    width: 560px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
+  .modal-close {
+    background: none; border: none; font-size: 20px; cursor: pointer; color: var(--teks3);
+    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+    border-radius: 6px;
+  }
+  .modal-close:hover { background: var(--abu); }
+  .modal-body { padding: 24px; }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* ALERT */
+  .alert {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .alert.show { display: block; }
+  .alert-success { background: var(--hijau-pale); color: var(--hijau); border: 1px solid var(--hijau-border); }
+  .alert-error { background: #fff0f0; color: var(--merah); border: 1px solid #fecaca; }
+
+  /* SEARCH */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .search-bar input { flex: 1; }
+
+  /* PAGINATION */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: between;
+    gap: 8px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--teks3);
+  }
+  .pagination-info { flex: 1; }
+  .page-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--putih);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--teks2);
+  }
+  .page-btn:hover { background: var(--abu); }
+  .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* KATEGORI CARDS */
+  .kategori-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kategori-card {
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 2px solid transparent;
+  }
+  .kategori-organik { background: #f0fdf4; border-color: #86efac; }
+  .kategori-anorganik { background: #eff6ff; border-color: #93c5fd; }
+  .kategori-b3 { background: #fff7ed; border-color: #fdba74; }
+  .kategori-icon { font-size: 32px; margin-bottom: 10px; }
+  .kategori-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .kategori-desc { font-size: 12px; color: var(--teks3); line-height: 1.5; }
+
+  /* LAPORAN */
+  .laporan-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .laporan-stat {
+    background: var(--putih);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .laporan-stat-val { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; }
+  .laporan-stat-label { font-size: 12px; color: var(--teks3); margin-top: 4px; }
+
+  /* LOADING */
+  .loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+    color: var(--teks3);
+    font-size: 14px;
+    gap: 10px;
+  }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--hijau);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty {
+    text-align: center;
+    padding: 48px;
+    color: var(--teks3);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 9999;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.25s;
+    max-width: 320px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { background: var(--hijau); color: #fff; }
+  #toast.error { background: var(--merah); color: #fff; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .section-header p { font-size: 13px; color: var(--teks3); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>🌿 SampahKu</h1>
+    <span>Smart Community System</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Menu Utama</div>
+    <button class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="showPage('warga')">
+      <span class="nav-icon">👥</span> Data Warga
+    </button>
+    <button class="nav-item" onclick="showPage('setoran')">
+      <span class="nav-icon">♻️</span> Setoran Sampah
+    </button>
+    <!-- <button class="nav-label" style="margin-top:8px">Referensi</button> -->
+    <button class="nav-item" onclick="showPage('kategori')">
+      <span class="nav-icon">🗂️</span> Kategori Sampah
+    </button>
+    <button class="nav-item" onclick="showPage('laporan')">
+      <span class="nav-icon">📋</span> Laporan
+    </button>
+  </nav>
+  <div class="sidebar-footer">SINC Lab ITENAS 2026</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-right">
+      <div class="api-status">
+        <div class="dot" id="api-dot"></div>
+        <span id="api-text">Mengecek koneksi...</span>
+      </div>
+      <input type="text" id="base-url" value="https://pbo-8a.node-f3a17c.my.id" placeholder="Base URL API"
+        style="font-size:12px;padding:6px 10px;width:200px" onchange="checkApi()">
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="section-header">
+        <div>
+          <h2>Dashboard</h2>
+          <p>Ringkasan sistem pengelolaan sampah</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="loadDashboard()">🔄 Refresh</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-label">Total Warga</div>
+          <div class="stat-value" id="stat-warga">—</div>
+          <div class="stat-sub">warga terdaftar</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📦</div>
+          <div class="stat-label">Total Setoran</div>
+          <div class="stat-value" id="stat-setoran">—</div>
+          <div class="stat-sub">pencatatan sampah</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-label">Menunggu Verifikasi</div>
+          <div class="stat-value" id="stat-pending">—</div>
+          <div class="stat-sub">setoran pending</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Terverifikasi</div>
+          <div class="stat-value" id="stat-verified">—</div>
+          <div class="stat-sub">setoran selesai</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Setoran Terbaru</div>
+            <button class="btn btn-secondary btn-sm" onclick="showPage('setoran')">Lihat Semua</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Warga</th><th>Kategori</th><th>Berat</th><th>Status</th></tr></thead>
+              <tbody id="dash-setoran-list">
+                <tr><td colspan="4"><div class="loading"><div class="spinner"></div> Memuat...</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Kategori Sampah</div>
+          </div>
+          <div class="card-body" id="dash-kategori">
+            <div class="loading"><div class="spinner"></div> Memuat...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WARGA -->
+    <div class="page" id="page-warga">
+      <div class="section-header">
+        <div>
+          <h2>Data Warga</h2>
+          <p>Manajemen data warga komunitas</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModalWarga()">+ Tambah Warga</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Daftar Warga</div>
+          <div class="search-bar" style="margin:0">
+            <input type="text" id="warga-search" placeholder="Cari nama, NIK, alamat..." style="width:220px">
+            <button class="btn btn-secondary btn-sm" onclick="cariWarga()">🔍 Cari</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadWarga()">✕ Reset</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>NIK</th><th>Nama</th><th>No. Telepon</th>
+                <th>Kelurahan</th><th>Total Setoran</th><th>Status</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="warga-list">
+              <tr><td colspan="7"><div class="loading"><div class="spinner"></div> Memuat...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <div class="pagination-info" id="warga-pagination-info"></div>
+          <button class="page-btn" id="warga-prev" onclick="wargaPage(-1)">← Prev</button>
+          <button class="page-btn" id="warga-next" onclick="wargaPage(1)">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETORAN -->
+    <div class="page" id="page-setoran">
+      <div class="section-header">
+        <div>
+          <h2>Setoran Sampah</h2>
+          <p>Pencatatan dan verifikasi setoran sampah warga</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModalSetoran()">+ Catat Setoran</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Daftar Setoran</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="filter-status" onchange="loadSetoran()" style="font-size:12px;padding:6px 10px">
+              <option value="">Semua Status</option>
+              <option value="PENDING">Pending</option>
+              <option value="TERVERIFIKASI">Terverifikasi</option>
+              <option value="DITOLAK">Ditolak</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Warga</th><th>Kategori</th><th>Berat</th>
+                <th>Tanggal</th><th>Status</th><th>Petugas</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="setoran-list">
+              <tr><td colspan="7"><div class="loading"><div class="spinner"></div> Memuat...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <div class="pagination-info" id="setoran-pagination-info"></div>
+          <button class="page-btn" id="setoran-prev" onclick="setoranPage(-1)">← Prev</button>
+          <button class="page-btn" id="setoran-next" onclick="setoranPage(1)">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KATEGORI -->
+    <div class="page" id="page-kategori">
+      <div class="section-header">
+        <div>
+          <h2>Kategori Sampah</h2>
+          <p>Jenis-jenis kategori sampah yang tersedia</p>
+        </div>
+      </div>
+      <div class="kategori-grid" id="kategori-list">
+        <div class="loading"><div class="spinner"></div> Memuat...</div>
+      </div>
+    </div>
+
+    <!-- LAPORAN -->
+    <div class="page" id="page-laporan">
+      <div class="section-header">
+        <div>
+          <h2>Laporan Total Sampah</h2>
+          <p>Rekap data sampah per periode</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><div class="card-title">Filter Laporan</div></div>
+        <div class="card-body">
+          <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap">
+            <div class="form-group">
+              <label>Tipe Laporan</label>
+              <select id="laporan-tipe" onchange="toggleLaporanFilter()" style="width:160px">
+                <option value="bulanan">Bulanan</option>
+                <option value="tahunan">Tahunan</option>
+                <option value="custom">Periode Bebas</option>
+              </select>
+            </div>
+            <div class="form-group" id="filter-tahun">
+              <label>Tahun</label>
+              <input type="number" id="laporan-tahun" value="2026" min="2020" max="2030" style="width:100px">
+            </div>
+            <div class="form-group" id="filter-bulan">
+              <label>Bulan</label>
+              <select id="laporan-bulan" style="width:140px">
+                <option value="1">Januari</option><option value="2">Februari</option>
+                <option value="3">Maret</option><option value="4">April</option>
+                <option value="5">Mei</option><option value="6">Juni</option>
+                <option value="7">Juli</option><option value="8">Agustus</option>
+                <option value="9">September</option><option value="10">Oktober</option>
+                <option value="11">November</option><option value="12">Desember</option>
+              </select>
+            </div>
+            <div class="form-group" id="filter-custom" style="display:none">
+              <label>Tanggal Mulai</label>
+              <input type="date" id="laporan-mulai">
+            </div>
+            <div class="form-group" id="filter-custom2" style="display:none">
+              <label>Tanggal Selesai</label>
+              <input type="date" id="laporan-selesai">
+            </div>
+            <button class="btn btn-primary" onclick="loadLaporan()">📊 Generate Laporan</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="laporan-result" style="display:none">
+        <div class="laporan-stats">
+          <div class="laporan-stat" style="border-top:4px solid #22c55e">
+            <div class="laporan-stat-val" style="color:#16a34a" id="lap-organik">0</div>
+            <div class="laporan-stat-label">Sampah Organik (kg)</div>
+          </div>
+          <div class="laporan-stat" style="border-top:4px solid #3b82f6">
+            <div class="laporan-stat-val" style="color:#2563eb" id="lap-anorganik">0</div>
+            <div class="laporan-stat-label">Sampah Anorganik (kg)</div>
+          </div>
+          <div class="laporan-stat" style="border-top:4px solid #f97316">
+            <div class="laporan-stat-val" style="color:#ea580c" id="lap-b3">0</div>
+            <div class="laporan-stat-label">Sampah B3 (kg)</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Ringkasan Periode</div></div>
+            <div class="card-body">
+              <table style="width:100%">
+                <tr><td style="color:var(--teks3);padding:8px 0;font-size:13px">Periode</td><td style="font-weight:600;font-size:13px" id="lap-periode">—</td></tr>
+                <tr><td style="color:var(--teks3);padding:8px 0;font-size:13px">Total Berat</td><td style="font-weight:700;font-size:15px;color:var(--hijau)" id="lap-total">0 kg</td></tr>
+                <tr><td style="color:var(--teks3);padding:8px 0;font-size:13px">Total Setoran</td><td style="font-weight:600;font-size:13px" id="lap-jml-setoran">0</td></tr>
+                <tr><td style="color:var(--teks3);padding:8px 0;font-size:13px">Warga Aktif</td><td style="font-weight:600;font-size:13px" id="lap-jml-warga">0</td></tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">🏆 Top 5 Warga Terbanyak Setor</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Nama</th><th>Total Berat</th><th>Jumlah</th></tr></thead>
+                <tbody id="lap-top-warga"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODAL TAMBAH/EDIT WARGA -->
+<div class="modal-overlay" id="modal-warga">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-warga-title">Tambah Warga</div>
+      <button class="modal-close" onclick="closeModal('modal-warga')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="alert-warga" class="alert"></div>
+      <input type="hidden" id="warga-id">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>NIK (16 digit) *</label>
+          <input type="text" id="f-nik" maxlength="16" placeholder="3204011234567890">
+        </div>
+        <div class="form-group">
+          <label>Nama Lengkap *</label>
+          <input type="text" id="f-nama" placeholder="Budi Santoso">
+        </div>
+        <div class="form-group">
+          <label>No. Telepon *</label>
+          <input type="text" id="f-telepon" placeholder="081234567890">
+        </div>
+        <div class="form-group">
+          <label>RT/RW</label>
+          <input type="text" id="f-rtrw" placeholder="003/007">
+        </div>
+        <div class="form-group full">
+          <label>Alamat *</label>
+          <input type="text" id="f-alamat" placeholder="Jl. Merdeka No. 10">
+        </div>
+        <div class="form-group">
+          <label>Kelurahan</label>
+          <input type="text" id="f-kelurahan" placeholder="Cihapit">
+        </div>
+        <div class="form-group">
+          <label>Kecamatan</label>
+          <input type="text" id="f-kecamatan" placeholder="Bandung Wetan">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-warga')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanWarga()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH SETORAN -->
+<div class="modal-overlay" id="modal-setoran">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Catat Setoran Sampah</div>
+      <button class="modal-close" onclick="closeModal('modal-setoran')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="alert-setoran" class="alert"></div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Warga *</label>
+          <select id="f-warga-id">
+            <option value="">-- Pilih Warga --</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Kategori Sampah *</label>
+          <select id="f-kategori-id">
+            <option value="">-- Pilih Kategori --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Berat (kg) *</label>
+          <input type="number" id="f-berat" step="0.01" min="0.01" placeholder="2.50">
+        </div>
+        <div class="form-group">
+          <label>Tanggal Setor</label>
+          <input type="date" id="f-tanggal">
+        </div>
+        <div class="form-group full">
+          <label>Keterangan</label>
+          <textarea id="f-keterangan" placeholder="Catatan tambahan..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-setoran')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanSetoran()">💾 Catat</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VERIFIKASI -->
+<div class="modal-overlay" id="modal-verifikasi">
+  <div class="modal" style="width:400px">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-verif-title">Verifikasi Setoran</div>
+      <button class="modal-close" onclick="closeModal('modal-verifikasi')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="verif-id">
+      <input type="hidden" id="verif-action">
+      <div class="form-group">
+        <label id="verif-label">Nama Petugas *</label>
+        <input type="text" id="f-petugas" placeholder="Nama petugas verifikasi">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-verifikasi')">Batal</button>
+      <button class="btn btn-primary" id="verif-btn" onclick="submitVerifikasi()">✅ Konfirmasi</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const BASE = () => document.getElementById('base-url').value.replace(/\/$/, '');
+let wargaCurrentPage = 0;
+let setoranCurrentPage = 0;
+
+// ---- UTILS ----
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `show ${type}`;
+  setTimeout(() => t.className = '', 2800);
+}
+
+function api(path, options={}) {
+  return fetch(BASE() + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options
+  }).then(r => r.json());
+}
+
+function formatTgl(str) {
+  if (!str) return '—';
+  return new Date(str).toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function statusBadge(s) {
+  const map = {
+    PENDING: 'badge-yellow',
+    TERVERIFIKASI: 'badge-green',
+    DITOLAK: 'badge-red'
+  };
+  const label = { PENDING: '⏳ Pending', TERVERIFIKASI: '✅ Terverifikasi', DITOLAK: '❌ Ditolak' };
+  return `<span class="badge ${map[s]||'badge-gray'}">${label[s]||s}</span>`;
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const titles = {
+    dashboard: 'Dashboard', warga: 'Data Warga',
+    setoran: 'Setoran Sampah', kategori: 'Kategori Sampah', laporan: 'Laporan'
+  };
+  document.getElementById('page-title').textContent = titles[name] || name;
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().includes(name) ||
+        (name === 'dashboard' && n.textContent.includes('Dashboard'))) {
+      n.classList.add('active');
+    }
+  });
+
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'warga') loadWarga();
+  if (name === 'setoran') loadSetoran();
+  if (name === 'kategori') loadKategori();
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ---- API STATUS ----
+async function checkApi() {
+  const dot = document.getElementById('api-dot');
+  const txt = document.getElementById('api-text');
+  try {
+    const r = await fetch(BASE() + '/api/v1/kategori', { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      dot.className = 'dot online';
+      txt.textContent = 'API Terhubung';
+    } else throw new Error();
+  } catch {
+    dot.className = 'dot offline';
+    txt.textContent = 'API Tidak Tersedia';
+  }
+}
+
+// ---- DASHBOARD ----
+async function loadDashboard() {
+  try {
+    const [warga, setoran, pending, verified] = await Promise.all([
+      api('/api/v1/warga?size=1'),
+      api('/api/v1/setoran?size=5'),
+      api('/api/v1/setoran/status/PENDING?size=1'),
+      api('/api/v1/setoran/status/TERVERIFIKASI?size=1'),
+    ]);
+
+    document.getElementById('stat-warga').textContent = warga.data?.totalElements ?? '—';
+    document.getElementById('stat-setoran').textContent = setoran.data?.totalElements ?? '—';
+    document.getElementById('stat-pending').textContent = pending.data?.totalElements ?? '—';
+    document.getElementById('stat-verified').textContent = verified.data?.totalElements ?? '—';
+
+    const tbody = document.getElementById('dash-setoran-list');
+    const items = setoran.data?.content || [];
+    if (!items.length) {
+      tbody.innerHTML = `<tr><td colspan="4"><div class="empty"><div class="empty-icon">📭</div>Belum ada setoran</div></td></tr>`;
+    } else {
+      tbody.innerHTML = items.map(s => `
+        <tr>
+          <td><strong>${s.namawarga}</strong></td>
+          <td>${s.namaKategori}</td>
+          <td>${s.berat} kg</td>
+          <td>${statusBadge(s.status)}</td>
+        </tr>`).join('');
+    }
+
+    loadKategoriDash();
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+async function loadKategoriDash() {
+  try {
+    const res = await api('/api/v1/kategori');
+    const data = res.data || [];
+    const icons = { ORGANIK: '🌿', ANORGANIK: '🔧', B3: '⚠️' };
+    const colors = { ORGANIK: 'kategori-organik', ANORGANIK: 'kategori-anorganik', B3: 'kategori-b3' };
+    document.getElementById('dash-kategori').innerHTML = data.map(k => `
+      <div class="kategori-card ${colors[k.tipe]||''}" style="margin-bottom:10px">
+        <div class="kategori-icon">${icons[k.tipe]||'🗑️'}</div>
+        <div class="kategori-name">${k.nama}</div>
+        <div class="kategori-desc">${k.deskripsi||''}</div>
+      </div>`).join('');
+  } catch(e) {}
+}
+
+// ---- WARGA ----
+async function loadWarga(page=0) {
+  wargaCurrentPage = page;
+  document.getElementById('warga-list').innerHTML =
+    `<tr><td colspan="7"><div class="loading"><div class="spinner"></div> Memuat...</div></td></tr>`;
+  try {
+    const res = await api(`/api/v1/warga?page=${page}&size=10&sortBy=createdAt&direction=desc`);
+    const data = res.data;
+    const items = data?.content || [];
+    const info = `Menampilkan ${items.length} dari ${data?.totalElements||0} warga`;
+    document.getElementById('warga-pagination-info').textContent = info;
+    document.getElementById('warga-prev').disabled = page === 0;
+    document.getElementById('warga-next').disabled = page >= (data?.totalPages||1) - 1;
+
+    if (!items.length) {
+      document.getElementById('warga-list').innerHTML =
+        `<tr><td colspan="7"><div class="empty"><div class="empty-icon">👤</div>Belum ada data warga</div></td></tr>`;
+      return;
+    }
+
+    document.getElementById('warga-list').innerHTML = items.map(w => `
+      <tr>
+        <td style="font-family:monospace;font-size:12px">${w.nik}</td>
+        <td><strong>${w.nama}</strong></td>
+        <td>${w.noTelepon}</td>
+        <td>${w.kelurahan||'—'}</td>
+        <td><span class="badge badge-blue">${w.totalSetoran} setoran</span></td>
+        <td>${w.isAktif ? '<span class="badge badge-green">Aktif</span>' : '<span class="badge badge-gray">Non-Aktif</span>'}</td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <button class="btn btn-secondary btn-sm" onclick="editWarga(${w.id})">✏️</button>
+            ${w.isAktif
+              ? `<button class="btn btn-warning btn-sm" onclick="toggleWarga(${w.id}, false)">🚫</button>`
+              : `<button class="btn btn-info btn-sm" onclick="toggleWarga(${w.id}, true)">✅</button>`}
+            <button class="btn btn-danger btn-sm" onclick="hapusWarga(${w.id}, '${w.nama}')">🗑️</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  } catch(e) {
+    document.getElementById('warga-list').innerHTML =
+      `<tr><td colspan="7" style="text-align:center;color:red;padding:20px">Gagal memuat data. Pastikan API berjalan.</td></tr>`;
+  }
+}
+
+function wargaPage(dir) { loadWarga(wargaCurrentPage + dir); }
+
+async function cariWarga() {
+  const kw = document.getElementById('warga-search').value.trim();
+  if (!kw) return loadWarga();
+  document.getElementById('warga-list').innerHTML =
+    `<tr><td colspan="7"><div class="loading"><div class="spinner"></div> Mencari...</div></td></tr>`;
+  try {
+    const res = await api(`/api/v1/warga/cari?keyword=${encodeURIComponent(kw)}`);
+    const items = res.data?.content || [];
+    document.getElementById('warga-pagination-info').textContent = `${items.length} hasil ditemukan`;
+    if (!items.length) {
+      document.getElementById('warga-list').innerHTML =
+        `<tr><td colspan="7"><div class="empty"><div class="empty-icon">🔍</div>Tidak ditemukan</div></td></tr>`;
+      return;
+    }
+    document.getElementById('warga-list').innerHTML = items.map(w => `
+      <tr>
+        <td style="font-family:monospace;font-size:12px">${w.nik}</td>
+        <td><strong>${w.nama}</strong></td>
+        <td>${w.noTelepon}</td>
+        <td>${w.kelurahan||'—'}</td>
+        <td><span class="badge badge-blue">${w.totalSetoran} setoran</span></td>
+        <td>${w.isAktif ? '<span class="badge badge-green">Aktif</span>' : '<span class="badge badge-gray">Non-Aktif</span>'}</td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <button class="btn btn-secondary btn-sm" onclick="editWarga(${w.id})">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="hapusWarga(${w.id}, '${w.nama}')">🗑️</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  } catch(e) {}
+}
+
+function openModalWarga(reset=true) {
+  if (reset) {
+    document.getElementById('warga-id').value = '';
+    document.getElementById('modal-warga-title').textContent = 'Tambah Warga';
+    ['nik','nama','telepon','alamat','rtrw','kelurahan','kecamatan'].forEach(f =>
+      document.getElementById('f-'+f).value = '');
+    document.getElementById('f-nik').disabled = false;
+  }
+  document.getElementById('alert-warga').className = 'alert';
+  openModal('modal-warga');
+}
+
+async function editWarga(id) {
+  try {
+    const res = await api(`/api/v1/warga/${id}`);
+    const w = res.data;
+    document.getElementById('warga-id').value = w.id;
+    document.getElementById('modal-warga-title').textContent = 'Edit Warga';
+    document.getElementById('f-nik').value = w.nik;
+    document.getElementById('f-nik').disabled = true;
+    document.getElementById('f-nama').value = w.nama;
+    document.getElementById('f-telepon').value = w.noTelepon;
+    document.getElementById('f-alamat').value = w.alamat;
+    document.getElementById('f-rtrw').value = w.rtRw||'';
+    document.getElementById('f-kelurahan').value = w.kelurahan||'';
+    document.getElementById('f-kecamatan').value = w.kecamatan||'';
+    openModalWarga(false);
+  } catch(e) { toast('Gagal memuat data warga', 'error'); }
+}
+
+async function simpanWarga() {
+  const id = document.getElementById('warga-id').value;
+  const body = {
+    nik: document.getElementById('f-nik').value,
+    nama: document.getElementById('f-nama').value,
+    noTelepon: document.getElementById('f-telepon').value,
+    alamat: document.getElementById('f-alamat').value,
+    rtRw: document.getElementById('f-rtrw').value,
+    kelurahan: document.getElementById('f-kelurahan').value,
+    kecamatan: document.getElementById('f-kecamatan').value,
+  };
+
+  try {
+    const res = await api(id ? `/api/v1/warga/${id}` : '/api/v1/warga', {
+      method: id ? 'PUT' : 'POST',
+      body: JSON.stringify(body)
+    });
+    if (res.success) {
+      closeModal('modal-warga');
+      toast(id ? 'Warga berhasil diperbarui' : 'Warga berhasil ditambahkan');
+      loadWarga();
+    } else {
+      const al = document.getElementById('alert-warga');
+      al.className = 'alert alert-error show';
+      al.textContent = res.message || JSON.stringify(res.errors || res);
+    }
+  } catch(e) {
+    const al = document.getElementById('alert-warga');
+    al.className = 'alert alert-error show';
+    al.textContent = 'Gagal menghubungi server';
+  }
+}
+
+async function toggleWarga(id, aktif) {
+  try {
+    const endpoint = aktif ? `/api/v1/warga/${id}/aktivasi` : `/api/v1/warga/${id}/deaktivasi`;
+    await api(endpoint, { method: 'PATCH' });
+    toast(aktif ? 'Warga diaktifkan' : 'Warga dinonaktifkan');
+    loadWarga();
+  } catch(e) { toast('Gagal mengubah status', 'error'); }
+}
+
+async function hapusWarga(id, nama) {
+  if (!confirm(`Hapus warga "${nama}"?`)) return;
+  try {
+    await api(`/api/v1/warga/${id}`, { method: 'DELETE' });
+    toast('Warga berhasil dihapus');
+    loadWarga();
+  } catch(e) { toast('Gagal menghapus warga', 'error'); }
+}
+
+// ---- SETORAN ----
+async function loadSetoran(page=0) {
+  setoranCurrentPage = page;
+  const status = document.getElementById('filter-status').value;
+  const url = status
+    ? `/api/v1/setoran/status/${status}?page=${page}&size=10`
+    : `/api/v1/setoran?page=${page}&size=10&sortBy=createdAt&direction=desc`;
+
+  document.getElementById('setoran-list').innerHTML =
+    `<tr><td colspan="7"><div class="loading"><div class="spinner"></div> Memuat...</div></td></tr>`;
+  try {
+    const res = await api(url);
+    const data = res.data;
+    const items = data?.content || [];
+    document.getElementById('setoran-pagination-info').textContent =
+      `Menampilkan ${items.length} dari ${data?.totalElements||0} setoran`;
+    document.getElementById('setoran-prev').disabled = page === 0;
+    document.getElementById('setoran-next').disabled = page >= (data?.totalPages||1) - 1;
+
+    if (!items.length) {
+      document.getElementById('setoran-list').innerHTML =
+        `<tr><td colspan="7"><div class="empty"><div class="empty-icon">📭</div>Belum ada data setoran</div></td></tr>`;
+      return;
+    }
+
+    document.getElementById('setoran-list').innerHTML = items.map(s => `
+      <tr>
+        <td><strong>${s.namawarga}</strong><br><span style="font-size:11px;color:var(--teks3)">${s.nikWarga}</span></td>
+        <td>${s.namaKategori}</td>
+        <td><strong>${s.berat}</strong> ${s.satuan}</td>
+        <td>${formatTgl(s.tanggalSetor)}</td>
+        <td>${statusBadge(s.status)}</td>
+        <td>${s.petugasVerifikasi||'—'}</td>
+        <td>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            ${s.status === 'PENDING' ? `
+              <button class="btn btn-info btn-sm" onclick="openVerifikasi(${s.id}, 'verifikasi')">✅</button>
+              <button class="btn btn-danger btn-sm" onclick="openVerifikasi(${s.id}, 'tolak')">❌</button>` : ''}
+            <button class="btn btn-danger btn-sm" onclick="hapusSetoran(${s.id})">🗑️</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  } catch(e) {
+    document.getElementById('setoran-list').innerHTML =
+      `<tr><td colspan="7" style="text-align:center;color:red;padding:20px">Gagal memuat data.</td></tr>`;
+  }
+}
+
+function setoranPage(dir) { loadSetoran(setoranCurrentPage + dir); }
+
+async function openModalSetoran() {
+  document.getElementById('alert-setoran').className = 'alert';
+  document.getElementById('f-berat').value = '';
+  document.getElementById('f-keterangan').value = '';
+  document.getElementById('f-tanggal').value = new Date().toISOString().split('T')[0];
+
+  // Load warga & kategori
+  try {
+    const [w, k] = await Promise.all([
+      api('/api/v1/warga?size=100'),
+      api('/api/v1/kategori')
+    ]);
+    document.getElementById('f-warga-id').innerHTML =
+      '<option value="">-- Pilih Warga --</option>' +
+      (w.data?.content||[]).map(x => `<option value="${x.id}">${x.nama} (${x.nik})</option>`).join('');
+    document.getElementById('f-kategori-id').innerHTML =
+      '<option value="">-- Pilih Kategori --</option>' +
+      (k.data||[]).map(x => `<option value="${x.id}">${x.nama}</option>`).join('');
+  } catch(e) {}
+
+  openModal('modal-setoran');
+}
+
+async function simpanSetoran() {
+  const body = {
+    wargaId: parseInt(document.getElementById('f-warga-id').value),
+    kategoriSampahId: parseInt(document.getElementById('f-kategori-id').value),
+    berat: parseFloat(document.getElementById('f-berat').value),
+    tanggalSetor: document.getElementById('f-tanggal').value,
+    keterangan: document.getElementById('f-keterangan').value,
+  };
+
+  try {
+    const res = await api('/api/v1/setoran', { method: 'POST', body: JSON.stringify(body) });
+    if (res.success) {
+      closeModal('modal-setoran');
+      toast('Setoran berhasil dicatat');
+      loadSetoran();
+    } else {
+      const al = document.getElementById('alert-setoran');
+      al.className = 'alert alert-error show';
+      al.textContent = res.message || JSON.stringify(res.errors || res);
+    }
+  } catch(e) {
+    const al = document.getElementById('alert-setoran');
+    al.className = 'alert alert-error show';
+    al.textContent = 'Gagal menghubungi server';
+  }
+}
+
+function openVerifikasi(id, action) {
+  document.getElementById('verif-id').value = id;
+  document.getElementById('verif-action').value = action;
+  if (action === 'verifikasi') {
+    document.getElementById('modal-verif-title').textContent = 'Verifikasi Setoran';
+    document.getElementById('verif-label').textContent = 'Nama Petugas *';
+    document.getElementById('verif-btn').textContent = '✅ Verifikasi';
+    document.getElementById('verif-btn').className = 'btn btn-primary';
+  } else {
+    document.getElementById('modal-verif-title').textContent = 'Tolak Setoran';
+    document.getElementById('verif-label').textContent = 'Alasan Penolakan *';
+    document.getElementById('verif-btn').textContent = '❌ Tolak';
+    document.getElementById('verif-btn').className = 'btn btn-danger';
+  }
+  document.getElementById('f-petugas').value = '';
+  openModal('modal-verifikasi');
+}
+
+async function submitVerifikasi() {
+  const id = document.getElementById('verif-id').value;
+  const action = document.getElementById('verif-action').value;
+  const val = document.getElementById('f-petugas').value.trim();
+  if (!val) { toast('Field tidak boleh kosong', 'error'); return; }
+
+  const body = action === 'verifikasi'
+    ? { namaPetugas: val }
+    : { alasan: val };
+
+  try {
+    const res = await api(`/api/v1/setoran/${id}/${action}`, {
+      method: 'PATCH', body: JSON.stringify(body)
+    });
+    if (res.success) {
+      closeModal('modal-verifikasi');
+      toast(action === 'verifikasi' ? 'Setoran diverifikasi' : 'Setoran ditolak');
+      loadSetoran();
+    } else {
+      toast(res.message || 'Gagal', 'error');
+    }
+  } catch(e) { toast('Gagal menghubungi server', 'error'); }
+}
+
+async function hapusSetoran(id) {
+  if (!confirm('Hapus setoran ini?')) return;
+  try {
+    await api(`/api/v1/setoran/${id}`, { method: 'DELETE' });
+    toast('Setoran dihapus');
+    loadSetoran();
+  } catch(e) { toast('Gagal menghapus', 'error'); }
+}
+
+// ---- KATEGORI ----
+async function loadKategori() {
+  document.getElementById('kategori-list').innerHTML =
+    `<div class="loading"><div class="spinner"></div> Memuat...</div>`;
+  try {
+    const res = await api('/api/v1/kategori');
+    const data = res.data || [];
+    const icons = { ORGANIK: '🌿', ANORGANIK: '🔧', B3: '⚠️' };
+    const colors = { ORGANIK: 'kategori-organik', ANORGANIK: 'kategori-anorganik', B3: 'kategori-b3' };
+    document.getElementById('kategori-list').innerHTML = data.map(k => `
+      <div class="kategori-card ${colors[k.tipe]||''}">
+        <div class="kategori-icon">${icons[k.tipe]||'🗑️'}</div>
+        <div class="kategori-name">${k.nama}</div>
+        <div style="margin:6px 0">
+          <span class="badge ${k.tipe==='ORGANIK'?'badge-green':k.tipe==='ANORGANIK'?'badge-blue':'badge-yellow'}">${k.tipe}</span>
+        </div>
+        <div class="kategori-desc">${k.deskripsi||''}</div>
+        <div style="margin-top:10px;font-size:12px;color:var(--teks3)">Satuan: <strong>${k.satuan}</strong></div>
+      </div>`).join('');
+  } catch(e) {
+    document.getElementById('kategori-list').innerHTML =
+      `<div style="color:red">Gagal memuat kategori</div>`;
+  }
+}
+
+// ---- LAPORAN ----
+function toggleLaporanFilter() {
+  const tipe = document.getElementById('laporan-tipe').value;
+  document.getElementById('filter-bulan').style.display = tipe === 'bulanan' ? '' : 'none';
+  document.getElementById('filter-tahun').style.display = tipe === 'tahunan' || tipe === 'bulanan' ? '' : 'none';
+  document.getElementById('filter-custom').style.display = tipe === 'custom' ? '' : 'none';
+  document.getElementById('filter-custom2').style.display = tipe === 'custom' ? '' : 'none';
+}
+
+async function loadLaporan() {
+  const tipe = document.getElementById('laporan-tipe').value;
+  const tahun = document.getElementById('laporan-tahun').value;
+  const bulan = document.getElementById('laporan-bulan').value;
+  let url;
+  if (tipe === 'bulanan') url = `/api/v1/laporan/bulanan/${tahun}/${bulan}`;
+  else if (tipe === 'tahunan') url = `/api/v1/laporan/tahunan/${tahun}`;
+  else {
+    const mulai = document.getElementById('laporan-mulai').value;
+    const selesai = document.getElementById('laporan-selesai').value;
+    if (!mulai || !selesai) { toast('Isi tanggal mulai dan selesai', 'error'); return; }
+    url = `/api/v1/laporan/total?mulai=${mulai}&selesai=${selesai}`;
+  }
+
+  try {
+    const res = await api(url);
+    if (!res.success) { toast(res.message || 'Gagal generate laporan', 'error'); return; }
+    const d = res.data;
+    document.getElementById('laporan-result').style.display = 'block';
+    document.getElementById('lap-organik').textContent = (d.totalBeratOrganik||0).toFixed(2);
+    document.getElementById('lap-anorganik').textContent = (d.totalBeratAnorganik||0).toFixed(2);
+    document.getElementById('lap-b3').textContent = (d.totalBeratB3||0).toFixed(2);
+    document.getElementById('lap-periode').textContent = d.periode;
+    document.getElementById('lap-total').textContent = (d.totalBerat||0).toFixed(2) + ' kg';
+    document.getElementById('lap-jml-setoran').textContent = d.totalSetoran;
+    document.getElementById('lap-jml-warga').textContent = d.totalWarga;
+
+    const top = d.topWarga || [];
+    document.getElementById('lap-top-warga').innerHTML = top.length
+      ? top.map((w, i) => `
+          <tr>
+            <td><strong>#${i+1}</strong></td>
+            <td>${w.namaWarga}</td>
+            <td><strong>${(w.totalBerat||0).toFixed(2)} kg</strong></td>
+            <td>${w.jumlahSetoran}x</td>
+          </tr>`).join('')
+      : `<tr><td colspan="4" class="empty">Belum ada data</td></tr>`;
+
+    toast('Laporan berhasil dibuat');
+  } catch(e) { toast('Gagal mengambil laporan', 'error'); }
+}
+
+// ---- INIT ----
+checkApi();
+loadDashboard();
+setInterval(checkApi, 30000);
+</script>
+</body>
+</html>
